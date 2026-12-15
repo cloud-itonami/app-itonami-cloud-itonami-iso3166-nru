@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-nru
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.naurumarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-nru")
+  (:iri-base "https://itonami.cloud/ns/nauru-market-entry-compliance#")
+
+  (class :nauru-market-entry-compliance/OperatorEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:nauru-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :nauru-market-entry-compliance/entityId)
+    (:required [:nauru-market-entry-compliance/entityId :nauru-market-entry-compliance/legalName :nauru-market-entry-compliance/iso3166Code :nauru-market-entry-compliance/incorporationDate :nauru-market-entry-compliance/isPubliclyOwned :nauru-market-entry-compliance/directiveId])
+    (:invariant "operatorEntity.iso3166Code != null && operatorEntity.incorporationDate != null")
+    (:meaning "Enforces that every OperatorEntity must have a valid ISO 3166 code and incorporation date before eligibility assessment can begin."))
+
+  (class :nauru-market-entry-compliance/ProcurementEligibility
+    (:extends [:kotoba/Resource])
+    (:implements [:nauru-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :nauru-market-entry-compliance/eligibilityId)
+    (:required [:nauru-market-entry-compliance/eligibilityId :nauru-market-entry-compliance/status :nauru-market-entry-compliance/score :nauru-market-entry-compliance/lastAssessedAt :nauru-market-entry-compliance/isEligible :nauru-market-entry-compliance/entityId])
+    (:invariant "forall s1, s2 in RegulatoryStatute: s1.version != s2.version || s1.statuteId == s2.statuteId")
+    (:meaning "Guarantees that RegulatoryStatute versions are monotonically increasing and no two active statutes share the same version number."))
+
+  (class :nauru-market-entry-compliance/RegulatoryStatute
+    (:extends [:kotoba/Resource])
+    (:implements [:nauru-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :nauru-market-entry-compliance/statuteId)
+    (:required [:nauru-market-entry-compliance/statuteId :nauru-market-entry-compliance/title :nauru-market-entry-compliance/effectiveDate :nauru-market-entry-compliance/isAmended :nauru-market-entry-compliance/version :nauru-market-entry-compliance/phaseId])
+    (:invariant "directive.severity == 'binding' implies exists p in CompliancePhase where p.isMandatory && !p.satisfied")
+    (:meaning "Ensures governance directives escalate correctly from advisory to binding based on statute compliance gaps."))
+
+  (class :nauru-market-entry-compliance/CompliancePhase
+    (:extends [:kotoba/Resource])
+    (:implements [:nauru-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :nauru-market-entry-compliance/phaseId)
+    (:required [:nauru-market-entry-compliance/phaseId :nauru-market-entry-compliance/phaseName :nauru-market-entry-compliance/sequenceOrder :nauru-market-entry-compliance/isMandatory :nauru-market-entry-compliance/estimatedDurationDays :nauru-market-entry-compliance/statuteId])
+    (:invariant "directive.isActive implies exists f in CultureFactRecord where f.isVerified && f.factId in directive.informingFacts")
+    (:meaning "Prevents unverified cultural facts from being used as the sole basis for a governance directive."))
+
+  (class :nauru-market-entry-compliance/GovernanceDirective
+    (:extends [:kotoba/Resource])
+    (:implements [:nauru-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :nauru-market-entry-compliance/directiveId)
+    (:required [:nauru-market-entry-compliance/directiveId :nauru-market-entry-compliance/directiveText :nauru-market-entry-compliance/severity :nauru-market-entry-compliance/issuedAt :nauru-market-entry-compliance/isActive :nauru-market-entry-compliance/factId])
+    (:invariant "forall p1, p2 in CompliancePhase: p1.sequenceOrder < p2.sequenceOrder implies p1.phaseId precedes p2.phaseId")
+    (:meaning "Maintains the correct sequential ordering of compliance phases within the market-entry workflow."))
+
+  (class :nauru-market-entry-compliance/CultureFactRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:nauru-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :nauru-market-entry-compliance/factId)
+    (:required [:nauru-market-entry-compliance/factId :nauru-market-entry-compliance/factText :nauru-market-entry-compliance/sourceUrl :nauru-market-entry-compliance/verifiedAt :nauru-market-entry-compliance/isVerified])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A verified cultural or contextual fact about Nauru relevant to market-entry compliance."))
+
+  (relation :nauru-market-entry-compliance/operatorHasEligibility
+    (:from :nauru-market-entry-compliance/OperatorEntity)
+    (:to :nauru-market-entry-compliance/ProcurementEligibility)
+    (:foreign-key :nauru-market-entry-compliance/entityId))
+
+  (relation :nauru-market-entry-compliance/statuteGovernsPhase
+    (:from :nauru-market-entry-compliance/RegulatoryStatute)
+    (:to :nauru-market-entry-compliance/CompliancePhase)
+    (:foreign-key :nauru-market-entry-compliance/statuteId))
+
+  (relation :nauru-market-entry-compliance/directiveAppliesToOperator
+    (:from :nauru-market-entry-compliance/GovernanceDirective)
+    (:to :nauru-market-entry-compliance/OperatorEntity)
+    (:foreign-key :nauru-market-entry-compliance/directiveId))
+
+  (relation :nauru-market-entry-compliance/phaseRequiresStatute
+    (:from :nauru-market-entry-compliance/CompliancePhase)
+    (:to :nauru-market-entry-compliance/RegulatoryStatute)
+    (:foreign-key :nauru-market-entry-compliance/phaseId))
+
+  (relation :nauru-market-entry-compliance/cultureFactInformsDirective
+    (:from :nauru-market-entry-compliance/CultureFactRecord)
+    (:to :nauru-market-entry-compliance/GovernanceDirective)
+    (:foreign-key :nauru-market-entry-compliance/factId))
+
+  (action :nauru-market-entry-compliance/register-operator-entity
+    (:target :nauru-market-entry-compliance/OperatorEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new market-entry operator entity record for an incorporated business seeking Nauru public-procurement participation."))
+
+  (action :nauru-market-entry-compliance/assess-procurement-eligibility
+    (:target :nauru-market-entry-compliance/ProcurementEligibility)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run or re-run the compliance eligibility assessment for an operator against current Nauru procurement statutes."))
+
+  (action :nauru-market-entry-compliance/issue-governance-directive
+    (:target :nauru-market-entry-compliance/GovernanceDirective)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Emit a new governance directive from the Market-Entry Compliance Governor to constrain or guide operator behavior."))
+
+  (action :nauru-market-entry-compliance/verify-culture-fact
+    (:target :nauru-market-entry-compliance/CultureFactRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a cultural or contextual fact record as independently verified against official Nauru sources."))
+
+  (action :nauru-market-entry-compliance/activate-compliance-phase
+    (:target :nauru-market-entry-compliance/CompliancePhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transition a compliance phase to active status for an operator's market-entry workflow."))
+
+)
