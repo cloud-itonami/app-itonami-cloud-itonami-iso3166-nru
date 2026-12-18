@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CompliancePhase } from './CompliancePhase.js';
+import type { Iso3166NruSchemeEntry } from './Iso3166NruSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,39 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RegulatoryStatute {
+export namespace Iso3166NruReceipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'effectiveDate'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAmended'
-    | 'phaseId'
-    | 'statuteId'
-    | 'title'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'version';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly governedPhases: CompliancePhase.ObjectSet;
-    readonly referencingPhases: $SingleLinkAccessor<CompliancePhase>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166NruSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveDate'
+     *   display name: 'CreatedAt'
      */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -69,27 +70,39 @@ export namespace RegulatoryStatute {
     /**
      *   property status: active
      *
-     *   display name: 'IsAmended'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isAmended: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseId'
+     *   display name: 'ReceiptId'
      */
-    readonly phaseId: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'StatuteId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly statuteId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Title'
+     *   display name: 'RootCid'
      */
-    readonly title: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -105,41 +118,41 @@ export namespace RegulatoryStatute {
     /**
      *   property status: active
      *
-     *   display name: 'Version'
+     *   display name: 'VerifiedAt'
      */
-    readonly version: $PropType['integer'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RegulatoryStatute, RegulatoryStatute.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166NruReceipt, Iso3166NruReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatoryStatute.Props = keyof RegulatoryStatute.Props,
-  > = $Osdk.Instance<RegulatoryStatute, OPTIONS, K>;
+    K extends keyof Iso3166NruReceipt.Props = keyof Iso3166NruReceipt.Props,
+  > = $Osdk.Instance<Iso3166NruReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatoryStatute.Props = keyof RegulatoryStatute.Props,
+    K extends keyof Iso3166NruReceipt.Props = keyof Iso3166NruReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RegulatoryStatute extends $ObjectTypeDefinition {
+export interface Iso3166NruReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RegulatoryStatute';
-  primaryKeyApiName: 'statuteId';
+  apiName: 'Iso3166NruReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RegulatoryStatute.ObjectSet;
-    props: RegulatoryStatute.Props;
-    linksType: RegulatoryStatute.Links;
-    strictProps: RegulatoryStatute.StrictProps;
-    requiredProps: 'statuteId';
-    apiName: 'RegulatoryStatute';
-    description: 'A statute or regulatory instrument governing market-entry and procurement compliance in Nauru.';
-    displayName: 'Regulatory Statute';
+    objectSet: Iso3166NruReceipt.ObjectSet;
+    props: Iso3166NruReceipt.Props;
+    linksType: Iso3166NruReceipt.Links;
+    strictProps: Iso3166NruReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166NruReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-NRU.';
+    displayName: 'ISO3166-NRU Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -147,31 +160,30 @@ export interface RegulatoryStatute extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedPhases: $ObjectMetadata.Link<CompliancePhase, true>;
-      referencingPhases: $ObjectMetadata.Link<CompliancePhase, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166NruSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'statuteId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectiveDate'
-       */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,27 +205,39 @@ export interface RegulatoryStatute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAmended'
+       *   display name: 'OntologyVerificationState'
        */
-      isAmended: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseId'
+       *   display name: 'ReceiptId'
        */
-      phaseId: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StatuteId'
+       *   display name: 'RepositoryAnchorId'
        */
-      statuteId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Title'
+       *   display name: 'RootCid'
        */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -229,25 +253,25 @@ export interface RegulatoryStatute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Version'
+       *   display name: 'VerifiedAt'
        */
-      version: $PropertyDef<'integer', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.RegulatoryStatute';
+    rid: 'ri.Iso3166NruReceipt';
     status: 'ACTIVE';
-    titleProperty: 'statuteId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RegulatoryStatute = {
+export const Iso3166NruReceipt = {
   type: 'object',
-  apiName: 'RegulatoryStatute',
+  apiName: 'Iso3166NruReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'statuteId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RegulatoryStatute',
+    rid: 'ri.Iso3166NruReceipt',
   },
-} satisfies RegulatoryStatute & { internalDoNotUseMetadata: { rid: string } } as RegulatoryStatute;
+} satisfies Iso3166NruReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166NruReceipt;
